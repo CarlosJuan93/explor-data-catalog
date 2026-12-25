@@ -1,0 +1,150 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:commerce:sales-orders
+name: sales_orders
+version: 1.0.0
+status: active
+domain: commerce
+dataProduct: Sales Orders
+
+description:
+  purpose: One record for each order submitted through the commerce platform.
+  usage: Use for order-volume, revenue, status, and sales trend reporting.
+  limitations: >-
+    Monetary amounts remain in the transaction currency. Test and cancelled
+    orders are included; filter by order_status when analyzing completed sales.
+    Customer identifiers are pseudonymous and must not be used to re-identify
+    individuals.
+
+servers:
+  - server: production-warehouse
+    type: snowflake
+    host: ${SNOWFLAKE_ACCOUNT}
+    database: ANALYTICS
+    schema: SALES
+
+schema:
+  - name: sales_orders
+    physicalName: sales_orders
+    physicalType: table
+    businessName: Sales Orders
+    description: One row per order placed in the commerce platform.
+    dataGranularityDescription: One record per order_id.
+    properties:
+      - name: order_id
+        physicalName: ORDER_ID
+        logicalType: string
+        physicalType: varchar(36)
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        description: Stable identifier assigned to the order.
+        classification: public
+      - name: order_date
+        physicalName: ORDER_DATE
+        logicalType: date
+        physicalType: date
+        required: true
+        description: Calendar date on which the customer submitted the order.
+        classification: public
+      - name: order_updated_at
+        physicalName: ORDER_UPDATED_AT
+        logicalType: timestamp
+        physicalType: timestamp_ntz
+        required: true
+        description: UTC timestamp of the most recent order update.
+        classification: public
+      - name: customer_id
+        physicalName: CUSTOMER_ID
+        logicalType: string
+        physicalType: varchar(36)
+        required: true
+        description: Pseudonymous identifier linking the order to its customer.
+        classification: restricted
+        relationships:
+          - type: foreignKey
+            to: customers.customer_id
+      - name: order_status
+        physicalName: ORDER_STATUS
+        logicalType: string
+        physicalType: varchar(20)
+        required: true
+        description: Current lifecycle status of the order.
+        classification: public
+        enum:
+          - value: placed
+            description: Order has been accepted.
+          - value: fulfilled
+            description: All order lines have shipped or been delivered.
+          - value: cancelled
+            description: Order was cancelled before completion.
+          - value: test
+            description: Non-production order used for testing.
+      - name: currency_code
+        physicalName: CURRENCY_CODE
+        logicalType: string
+        physicalType: char(3)
+        required: true
+        description: ISO 4217 currency code for all monetary values on this order.
+        classification: public
+        examples:
+          - EUR
+          - USD
+      - name: subtotal_amount
+        physicalName: SUBTOTAL_AMOUNT
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Sum of order-line amounts before tax, in currency_code.
+        classification: public
+      - name: tax_amount
+        physicalName: TAX_AMOUNT
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Total tax charged for the order, in currency_code.
+        classification: public
+      - name: total_amount
+        physicalName: TOTAL_AMOUNT
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Amount charged for the order including tax, in currency_code.
+        classification: public
+
+slaProperties:
+  - property: freshness
+    value: 24
+    unit: hours
+    element: sales_orders.order_updated_at
+  - property: retention
+    value: P7Y
+    element: sales_orders.order_date
+
+team:
+  name: Revenue Data Platform
+  description: Owns the definition, quality, and access lifecycle of this data product.
+  members:
+    - username: alex.morgan@example.com
+      name: Alex Morgan
+      role: Owner
+      description: Approves product changes and access policy.
+    - username: sam.taylor@example.com
+      name: Sam Taylor
+      role: Data Steward
+      description: Maintains business definitions and quality expectations.
+
+roles:
+  - role: sales_analyst_read
+    access: read
+    description: >-
+      Read access for approved sales analytics. Do not attempt to re-identify
+      customers or export row-level data outside approved workspaces.
+    firstLevelApprovers: Requester's reporting manager
+    secondLevelApprovers: Revenue Data Platform Owner
+  - role: sales_pipeline_write
+    access: write
+    description: Approved ingestion service principal only; enforce access through warehouse IAM.
+    firstLevelApprovers: Revenue Data Platform Owner
+    secondLevelApprovers: Data Platform Security

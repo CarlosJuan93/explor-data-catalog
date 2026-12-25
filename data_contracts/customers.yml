@@ -1,0 +1,107 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:commerce:customers
+name: customers
+version: 1.0.0
+status: active
+domain: commerce
+dataProduct: Customer Segments
+
+description:
+  purpose: Pseudonymous customer attributes curated for sales analysis.
+  usage: Use for customer cohort and segment-level sales reporting.
+  limitations: >-
+    This dataset contains a pseudonymous customer identifier and a marketing
+    consent flag, but no names, email addresses, or other direct contact
+    details. Treat restricted attributes as confidential and do not attempt
+    re-identification.
+
+servers:
+  - server: production-warehouse
+    type: snowflake
+    host: ${SNOWFLAKE_ACCOUNT}
+    database: ANALYTICS
+    schema: SALES
+
+schema:
+  - name: customers
+    physicalName: customers
+    physicalType: table
+    businessName: Customer Segments
+    description: Pseudonymous customer profile attributes for sales analysis.
+    dataGranularityDescription: One record per customer_id.
+    properties:
+      - name: customer_id
+        physicalName: CUSTOMER_ID
+        logicalType: string
+        physicalType: varchar(36)
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        unique: true
+        description: Pseudonymous customer identifier; not a direct identifier.
+        classification: restricted
+      - name: customer_segment
+        physicalName: CUSTOMER_SEGMENT
+        logicalType: string
+        physicalType: varchar(32)
+        required: true
+        description: Current commercial segment assigned to the customer.
+        classification: public
+        enum:
+          - value: new
+            description: Customer with no prior completed orders.
+          - value: returning
+            description: Customer with at least one prior completed order.
+          - value: loyal
+            description: Customer meeting the internal repeat-purchase threshold.
+      - name: country_code
+        physicalName: COUNTRY_CODE
+        logicalType: string
+        physicalType: char(2)
+        required: false
+        description: Two-letter country code associated with the customer account.
+        classification: public
+        examples:
+          - DE
+          - FR
+      - name: marketing_opt_in
+        physicalName: MARKETING_OPT_IN
+        logicalType: boolean
+        physicalType: boolean
+        required: true
+        description: Whether the customer has opted in to marketing communications.
+        classification: restricted
+
+team:
+  name: Revenue Data Platform
+  description: Owns the definition, quality, and access lifecycle of this data product.
+  members:
+    - username: alex.morgan@example.com
+      name: Alex Morgan
+      role: Owner
+      description: Approves product changes and access policy.
+    - username: sam.taylor@example.com
+      name: Sam Taylor
+      role: Data Steward
+      description: Maintains business definitions and quality expectations.
+
+roles:
+  - role: sales_analyst_read
+    access: read
+    description: >-
+      Read access for approved cohort analysis. Restricted attributes must
+      remain in approved analytics workspaces and must not be used to identify
+      individuals.
+    firstLevelApprovers: Requester's reporting manager
+    secondLevelApprovers: Revenue Data Platform Owner
+  - role: customer_data_steward
+    access: read
+    description: Restricted read access for authorized customer data stewardship.
+    firstLevelApprovers: Customer Data Steward
+    secondLevelApprovers: Data Protection Officer
+  - role: sales_pipeline_write
+    access: write
+    description: Approved ingestion service principal only; enforce access through warehouse IAM.
+    firstLevelApprovers: Revenue Data Platform Owner
+    secondLevelApprovers: Data Platform Security

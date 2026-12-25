@@ -1,0 +1,112 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:commerce:sales-order-lines
+name: sales_order_lines
+version: 1.0.0
+status: active
+domain: commerce
+dataProduct: Sales Order Lines
+
+description:
+  purpose: One record for each product line within a sales order.
+  usage: Use for product performance, units sold, discount, and basket analysis.
+  limitations: >-
+    Amounts are in the parent order's currency. Join to sales_orders to obtain
+    the currency and order status. The order_id is classified as restricted.
+
+servers:
+  - server: production-warehouse
+    type: snowflake
+    host: ${SNOWFLAKE_ACCOUNT}
+    database: ANALYTICS
+    schema: SALES
+
+schema:
+  - name: sales_order_lines
+    physicalName: sales_order_lines
+    physicalType: table
+    businessName: Sales Order Lines
+    description: One row per product line within a sales order.
+    dataGranularityDescription: One record per order_id and line_number.
+    properties:
+      - name: order_id
+        physicalName: ORDER_ID
+        logicalType: string
+        physicalType: varchar(36)
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        description: Identifier of the parent order.
+        classification: restricted
+        relationships:
+          - type: foreignKey
+            to: sales_orders.order_id
+      - name: line_number
+        physicalName: LINE_NUMBER
+        logicalType: integer
+        physicalType: integer
+        primaryKey: true
+        primaryKeyPosition: 2
+        required: true
+        description: 1-based position of this line within the order.
+        classification: public
+      - name: product_sku
+        physicalName: PRODUCT_SKU
+        logicalType: string
+        physicalType: varchar(64)
+        required: true
+        description: Stock keeping unit identifying the purchased product.
+        classification: public
+      - name: quantity
+        physicalName: QUANTITY
+        logicalType: integer
+        physicalType: integer
+        required: true
+        description: Number of units purchased on this line.
+        classification: public
+      - name: unit_price
+        physicalName: UNIT_PRICE
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Price per unit at the time of purchase, in the order currency.
+        classification: public
+      - name: line_discount_amount
+        physicalName: LINE_DISCOUNT_AMOUNT
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Discount applied to this line, in the order currency.
+        classification: public
+      - name: line_total_amount
+        physicalName: LINE_TOTAL_AMOUNT
+        logicalType: number
+        physicalType: number(14,2)
+        required: true
+        description: Net line amount after discount and before tax.
+        classification: public
+
+team:
+  name: Revenue Data Platform
+  description: Owns the definition, quality, and access lifecycle of this data product.
+  members:
+    - username: alex.morgan@example.com
+      name: Alex Morgan
+      role: Owner
+      description: Approves product changes and access policy.
+    - username: sam.taylor@example.com
+      name: Sam Taylor
+      role: Data Steward
+      description: Maintains business definitions and quality expectations.
+
+roles:
+  - role: sales_analyst_read
+    access: read
+    description: Read access for approved sales analytics in authorized workspaces.
+    firstLevelApprovers: Requester's reporting manager
+    secondLevelApprovers: Revenue Data Platform Owner
+  - role: sales_pipeline_write
+    access: write
+    description: Approved ingestion service principal only; enforce access through warehouse IAM.
+    firstLevelApprovers: Revenue Data Platform Owner
+    secondLevelApprovers: Data Platform Security
