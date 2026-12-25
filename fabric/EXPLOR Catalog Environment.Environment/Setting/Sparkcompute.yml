@@ -1,5 +1,0 @@
-instancePool: ""
-targetPlatform: spark
-runtimeVersion: "2.0"
-automaticLog:
-  enabled: true

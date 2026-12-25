@@ -16,20 +16,23 @@ published snapshot produced by the Fabric notebook.
 
 The notebook configuration at the top of `notebook-content.py` is per deployment. Store the
 repository read token in Azure Key Vault as `EXPLOR_SOURCE_TOKEN` and set `KEY_VAULT_URL`.
-The sibling `EXPLOR Catalog Environment.Environment` item pins PyYAML for contract parsing.
+The notebook installs pinned PyYAML at the start of each Spark session.
 For GitHub, use a fine-grained token with repository contents read access; for Azure DevOps,
 use a token with Code Read access. No repository credential belongs in this repository or
 the browser.
 
 Connect Fabric Git integration to the repository's `main` branch and the `fabric/` folder,
-then sync. Fabric creates the notebook and its environment from the checked-in item
-definitions. Publish the environment, then create or select a Lakehouse and attach it as
-the notebook's default Lakehouse. Set `KEY_VAULT_URL` in the notebook configuration, enable
-the workspace identity, and grant it **Key Vault Secrets User** on the vault (plus the
-repository read token's required permissions). Configure a daily run in the notebook's
-Fabric **Schedule** settings; schedules and Key Vault permissions are workspace settings
-and aren't stored in Git. The Fabric app identity must be able to execute the notebook and
-read the Lakehouse file.
+then sync. Fabric creates the notebook from the checked-in item definition. Create or select
+a Lakehouse and attach it as the notebook's default Lakehouse. Set `KEY_VAULT_URL` in the
+notebook configuration, enable the workspace identity, and grant it **Key Vault Secrets User**
+on the vault (plus the repository read token's required permissions). Configure a daily run in
+the notebook's Fabric **Schedule** settings; schedules and Key Vault permissions are workspace
+settings and aren't stored in Git. The Fabric app identity must be able to execute the notebook
+and read the Lakehouse file.
+
+The notebook uses `%pip` for the pinned PyYAML dependency at session startup. Fabric disables
+inline package installation in pipeline runs by default; if the notebook is later run from a
+pipeline, enable `_inlineInstallationEnabled` for that notebook activity.
 
 After deploying the Rayfin Functions, set these app secrets with `npx rayfin secret set`:
 
