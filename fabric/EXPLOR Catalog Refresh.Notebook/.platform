@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "EXPLOR Catalog Refresh",
+    "description": "Reads ODCS data products from main and publishes the current catalog snapshot to OneLake."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d7ffe48e-1b22-4a57-918a-0ec050893261"
+  }
+}

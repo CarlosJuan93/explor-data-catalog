@@ -1,3 +1,21 @@
+# Fabric notebook source
+
+# METADATA ********************
+
+# META {
+# META   "kernel_info": {
+# META     "name": "synapse_pyspark"
+# META   },
+# META   "dependencies": {
+# META     "environment": {
+# META       "environmentId": "6535f93b-8b72-4497-94bf-e8bcd75730ae",
+# META       "workspaceId": "00000000-0000-0000-0000-000000000000"
+# META     }
+# META   }
+# META }
+
+# CELL ********************
+
 import base64
 import json
 import urllib.error
@@ -328,3 +346,10 @@ print(
     f"Published {len(snapshot['products'])} data products "
     f"from {SOURCE_PROVIDER} {SOURCE_BRANCH} at {commit_sha[:12]}."
 )
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

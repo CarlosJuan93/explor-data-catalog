@@ -7,25 +7,29 @@ published snapshot produced by the Fabric notebook.
 ## Refresh flow
 
 1. Domains add or update contracts in `data_products/` through a pull request to `main`.
-2. The Fabric notebook in `fabric/data_catalog.AppBackend/notebooks/catalog_refresh.py`
-   reads the configured GitHub or Azure DevOps branch, validates the contracts, and writes
-   `Files/explor/catalog.json` to its attached Lakehouse.
+2. The Fabric notebook item under `fabric/EXPLOR Catalog Refresh.Notebook/` reads the
+   configured GitHub or Azure DevOps branch, validates the contracts, and writes
+   `Files/explor/catalog.json` to its default Lakehouse.
 3. Configure the notebook's native Fabric schedule for one daily run. The app's **Refresh
    now** button starts an on-demand notebook run and shows its status.
 4. EXPLOR reads the latest snapshot through a Rayfin Function and the Fabric app identity.
 
-The notebook configuration at the top of the source file is per deployment. Store the
-repository read token in Azure Key Vault as `EXPLOR_SOURCE_TOKEN`, set `KEY_VAULT_URL`, and
-attach an environment containing the packages in `notebooks/requirements.txt`. For GitHub,
-use a fine-grained token with repository contents read access; for Azure DevOps, use a token
-with Code Read access. No repository credential belongs in this repository or the browser.
+The notebook configuration at the top of `notebook-content.py` is per deployment. Store the
+repository read token in Azure Key Vault as `EXPLOR_SOURCE_TOKEN` and set `KEY_VAULT_URL`.
+The sibling `EXPLOR Catalog Environment.Environment` item pins PyYAML for contract parsing.
+For GitHub, use a fine-grained token with repository contents read access; for Azure DevOps,
+use a token with Code Read access. No repository credential belongs in this repository or
+the browser.
 
-Create a Fabric notebook from `notebooks/catalog_refresh.py` (use its contents as the
-notebook's Python cell), attach the target Lakehouse as its default Lakehouse, configure
-its Key Vault access, and create a daily schedule in the notebook's Fabric **Schedule**
-settings. The scheduled-run identity must be able to read the Key Vault secret and
-repository. The Fabric app identity must be able to execute the notebook and read the
-Lakehouse file.
+Connect Fabric Git integration to the repository's `main` branch and the `fabric/` folder,
+then sync. Fabric creates the notebook and its environment from the checked-in item
+definitions. Publish the environment, then create or select a Lakehouse and attach it as
+the notebook's default Lakehouse. Set `KEY_VAULT_URL` in the notebook configuration, enable
+the workspace identity, and grant it **Key Vault Secrets User** on the vault (plus the
+repository read token's required permissions). Configure a daily run in the notebook's
+Fabric **Schedule** settings; schedules and Key Vault permissions are workspace settings
+and aren't stored in Git. The Fabric app identity must be able to execute the notebook and
+read the Lakehouse file.
 
 After deploying the Rayfin Functions, set these app secrets with `npx rayfin secret set`:
 
