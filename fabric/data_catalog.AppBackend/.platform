@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "AppBackend",
+    "displayName": "data_catalog"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6ff97b89-bcb3-b67d-432d-663906a2ee8e"
+  }
+}
