@@ -1,9 +1,0 @@
-node_modules/
-frontend/dist/
-frontend/node_modules/
-frontend/.env.local
-rayfin/.env
-rayfin/.deployments.json
-rayfin/functions/dist/
-rayfin/functions/.tsbuildinfo
-rayfin/functions/local.settings.json
