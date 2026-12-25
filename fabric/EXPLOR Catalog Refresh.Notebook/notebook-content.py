@@ -5,12 +5,31 @@
 # META {
 # META   "kernel_info": {
 # META     "name": "synapse_pyspark"
+# META   },
+# META   "dependencies": {
+# META     "lakehouse": {
+# META       "default_lakehouse": "487dc71b-8083-472b-8d7a-d0627102939a",
+# META       "default_lakehouse_name": "lh_explor",
+# META       "default_lakehouse_workspace_id": "687ad1a0-dbd2-4c9c-ba7c-875fa92b04ae",
+# META       "known_lakehouses": [
+# META         {
+# META           "id": "487dc71b-8083-472b-8d7a-d0627102939a"
+# META         }
+# META       ]
+# META     }
 # META   }
 # META }
 
 # CELL ********************
 
 %pip install pyyaml==6.0.2
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
 
 # CELL ********************
 
