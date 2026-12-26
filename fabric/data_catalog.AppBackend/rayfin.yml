@@ -29,7 +29,3 @@ services:
 secrets:
 - name: CATALOG_FILE_URL
   description: OneLake URL of the catalog snapshot JSON file.
-- name: CATALOG_NOTEBOOK_ID
-  description: Fabric notebook item ID used by the EXPLOR refresh button.
-- name: CATALOG_WORKSPACE_ID
-  description: Fabric workspace that contains the EXPLOR catalog notebook and lakehouse.

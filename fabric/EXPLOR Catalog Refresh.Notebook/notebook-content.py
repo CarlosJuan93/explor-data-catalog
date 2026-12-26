@@ -35,6 +35,7 @@
 
 import base64
 import json
+import posixpath
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -335,6 +336,27 @@ def build_snapshot(provider, repository, revision, files):
     }
 
 
+def publish_contract_files(files, revision):
+    archive_date = datetime.now(timezone.utc).strftime("%Y%m%d")
+    destination_root = posixpath.join("Files/data_products", archive_date, revision)
+    if notebookutils.fs.exists(destination_root):
+        notebookutils.fs.rm(destination_root, True)
+
+    source_prefix = SOURCE_PATH.strip("/") + "/"
+    for item in files:
+        source_path = item["path"]
+        if not source_path.startswith(source_prefix):
+            raise ValueError(f"Unexpected contract path {source_path!r}.")
+        relative_path = source_path[len(source_prefix):]
+        path_parts = relative_path.split("/")
+        if not relative_path or any(part in ("", ".", "..") for part in path_parts):
+            raise ValueError(f"Unsupported contract path {source_path!r}.")
+
+        destination_path = posixpath.join(destination_root, *path_parts)
+        notebookutils.fs.mkdirs(posixpath.dirname(destination_path))
+        notebookutils.fs.put(destination_path, item["content"], True)
+
+
 if SOURCE_PROVIDER not in ("github", "azure-devops"):
     raise ValueError("SOURCE_PROVIDER must be 'github' or 'azure-devops'.")
 if not KEY_VAULT_URL:
@@ -352,6 +374,7 @@ if SOURCE_PROVIDER == "github":
 else:
     repository_name, commit_sha, contract_files = azure_devops_contract_files(repository_token)
 
+publish_contract_files(contract_files, commit_sha)
 snapshot = build_snapshot(SOURCE_PROVIDER, repository_name, commit_sha, contract_files)
 notebookutils.fs.mkdirs("Files/explor")
 notebookutils.fs.put(
@@ -360,8 +383,9 @@ notebookutils.fs.put(
     True,
 )
 print(
-    f"Published {len(snapshot['products'])} data products "
-    f"from {SOURCE_PROVIDER} {SOURCE_BRANCH} at {commit_sha[:12]}."
+    f"Stored {len(contract_files)} contract files and published "
+    f"{len(snapshot['products'])} data products from {SOURCE_PROVIDER} "
+    f"{SOURCE_BRANCH} at {commit_sha[:12]}."
 )
 
 # METADATA ********************

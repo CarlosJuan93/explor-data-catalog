@@ -8,11 +8,13 @@ published snapshot produced by the Fabric notebook.
 
 1. Domains add or update contracts in `data_products/` through a pull request to `main`.
 2. The Fabric notebook item under `fabric/EXPLOR Catalog Refresh.Notebook/` reads the
-   configured GitHub or Azure DevOps branch, validates the contracts, and writes
-   `Files/explor/catalog.json` to its default Lakehouse.
-3. Configure the notebook's native Fabric schedule for one daily run. The app's **Refresh
-   now** button starts an on-demand notebook run and shows its status.
-4. EXPLOR reads the latest snapshot through a Rayfin Function and the Fabric app identity.
+   configured GitHub or Azure DevOps branch, archives that run's raw YAMLs under
+   `Files/data_products/YYYYMMDD/<commit-sha>/`, then validates them and overwrites the
+   current catalog snapshot at `Files/explor/catalog.json` in its default Lakehouse.
+3. Run the notebook once to seed the Lakehouse, then configure its daily schedule in Fabric.
+   EXPLOR reads the latest snapshot when opened and checks for updates every five minutes.
+4. The app reads the snapshot through a Rayfin Function and the Fabric app identity; it does
+   not start or need permission to run the notebook.
 
 The notebook configuration at the top of `notebook-content.py` is per deployment. Store the
 repository read token in the configured Azure Key Vault as `EXPLOR_SOURCE_TOKEN`. The notebook
@@ -27,7 +29,7 @@ a Lakehouse and attach it as the notebook's default Lakehouse. Enable the worksp
 and grant it **Key Vault Secrets User** on the vault (plus the repository read token's required
 permissions). Configure a daily run in the notebook's Fabric **Schedule** settings; schedules
 and Key Vault permissions are workspace settings and aren't stored in Git. The Fabric app
-identity must be able to execute the notebook and read the Lakehouse file.
+identity needs read access to the Lakehouse snapshot.
 
 The notebook uses `%pip` for the pinned PyYAML dependency at session startup. Fabric disables
 inline package installation in pipeline runs by default; if the notebook is later run from a
@@ -35,15 +37,13 @@ pipeline, enable `_inlineInstallationEnabled` for that notebook activity.
 
 After deploying the Rayfin Functions, set these app secrets with `npx rayfin secret set`:
 
-- `CATALOG_WORKSPACE_ID`
-- `CATALOG_NOTEBOOK_ID`
 - `CATALOG_FILE_URL` — the OneLake URL of `Files/explor/catalog.json`
 
 The app uses the existing Fabric sign-in and never receives the repository token. A merged
-contract appears after the next scheduled or manual notebook run; already-open pages check
-for a newer snapshot every five minutes.
+contract appears after the next scheduled notebook run; already-open pages check for a newer
+snapshot every five minutes.
 
 From `fabric/data_catalog.AppBackend`, install the project dependencies and run
 `npx rayfin up` to build and deploy the app. The Fabric notebook, its schedule, the Key Vault
-secret, and the three app secrets above must be configured in the target workspace before
-refresh can succeed.
+secret, and the `CATALOG_FILE_URL` app secret must be configured in the target workspace before
+catalog access can succeed.
