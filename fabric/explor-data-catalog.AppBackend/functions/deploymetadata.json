@@ -1,0 +1,52 @@
+{
+  "runtime": "TypeScript",
+  "functionsMetadata": [
+    {
+      "name": "getCatalogSnapshot",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "getCatalogSnapshot"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Storage",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Storage"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<CatalogSnapshot>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<AppSchema, AudienceType.Storage>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\r\n  \"getCatalogSnapshot\",\r\n  async (ctx: RayfinContext<AppSchema, AudienceType.Storage>): Promise<CatalogSnapshot> => {\r\n    const fileUrl = ctx.Secrets.CATALOG_FILE_URL;\r\n    if (!fileUrl.startsWith(\"https://onelake.dfs.fabric.microsoft.com/\")) {\r\n      throw new Error(\"CATALOG_FILE_URL must be an HTTPS OneLake DFS file URL.\");\r\n    }\r\n    const response = await fabricRequest(fileUrl, ctx.Tokens.Storage);\r\n    const snapshot: unknown = await response.json();\r\n    validateSnapshot(snapshot);\r\n    return snapshot;\r\n  },\r\n  [],\r\n)",
+      "capabilities": []
+    }
+  ],
+  "packageVersions": {
+    "@microsoft/fabric-user-data-functions": "2.1.0"
+  },
+  "workerCapabilities": [
+    "secrets-endpoint"
+  ]
+}
