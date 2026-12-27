@@ -928,9 +928,45 @@ code {
 
 .catalog-auth-notice[hidden],
 .catalog-error[hidden],
+.import-notice[hidden],
 .empty-state[hidden],
 .product-grid[hidden] {
   display: none;
+}
+
+.import-notice {
+  margin-bottom: 24px;
+  color: var(--ink-2);
+  background: var(--amber-soft);
+  border-radius: var(--radius-sm);
+}
+
+.import-notice.has-errors {
+  background: var(--red-soft);
+}
+
+.import-notice summary {
+  padding: 14px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-notice ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0 20px 16px;
+  list-style: none;
+  font-size: 13.5px;
+}
+
+.import-issue {
+  display: grid;
+  gap: 2px;
+}
+
+.import-issue-error code {
+  color: var(--red);
 }
 
 .text-button {

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "rayfin dev",
+    "setup": "node scripts/setup.mjs",
     "up": "rayfin up"
   },
   "devDependencies": {

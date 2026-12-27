@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "dev": "vite --host 0.0.0.0"
+    "dev": "vite --host 0.0.0.0",
+    "dev:mock": "vite --config vite.mock.config.js"
   },
   "dependencies": {
     "@microsoft/rayfin-auth": "2.1.0",

@@ -523,6 +523,39 @@ import {
     }
   }
 
+  // The report table exists once the refresh notebook has run; the catalog works without it.
+  async function loadImportIssues(rayfin) {
+    const notice = document.getElementById("import-notice");
+    try {
+      const rows = await rayfin.connectors.catalog.CatalogImportIssue.select([
+        "path",
+        "status",
+        "message",
+      ]).execute();
+      const issues = rows.filter((row) => row.status === "warning" || row.status === "error");
+      const errors = issues.filter((row) => row.status === "error").length;
+      if (issues.length === 0) {
+        notice.hidden = true;
+        return;
+      }
+      notice.classList.toggle("has-errors", errors > 0);
+      document.getElementById("import-notice-summary").textContent =
+        errors > 0
+          ? `${errors} data contract${errors === 1 ? "" : "s"} could not be published`
+          : `${issues.length} data contract${issues.length === 1 ? "" : "s"} published with warnings`;
+      document.getElementById("import-notice-list").replaceChildren(
+        ...issues.map((row) => {
+          const item = node("li", `import-issue import-issue-${row.status}`);
+          item.append(node("code", "", row.path), node("span", "", row.message));
+          return item;
+        }),
+      );
+      notice.hidden = false;
+    } catch {
+      notice.hidden = true;
+    }
+  }
+
   async function loadSnapshot() {
     const rayfin = await getRayfinClient();
     const rows = await rayfin.connectors.catalog.CatalogProduct.select([
@@ -552,6 +585,7 @@ import {
       products,
     });
     clearCatalogError();
+    loadImportIssues(rayfin);
   }
 
   function startSnapshotPolling() {

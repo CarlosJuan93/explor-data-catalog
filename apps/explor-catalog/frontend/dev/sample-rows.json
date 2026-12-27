@@ -1,0 +1,80 @@
+{
+  "products": [
+    {
+      "id": "urn:datacontract:commerce:customers",
+      "name": "Customer Segments",
+      "domain": "commerce",
+      "status": "active",
+      "owner": "Alex Morgan",
+      "productJson": "{\"id\": \"urn:datacontract:commerce:customers\", \"contractId\": \"urn:datacontract:commerce:customers\", \"odcsVersion\": \"3.2.0\", \"name\": \"Customer Segments\", \"tableName\": \"customers\", \"domain\": \"commerce\", \"category\": \"commerce\", \"version\": \"1.0.0\", \"status\": \"active\", \"purpose\": \"Pseudonymous customer attributes curated for sales analysis.\", \"usage\": \"Use for customer cohort and segment-level sales reporting.\", \"limitations\": \"This dataset contains a pseudonymous customer identifier and a marketing consent flag, but no names, email addresses, or other direct contact details. Treat restricted attributes as confidential and do not attempt re-identification.\", \"ownerTeam\": \"Revenue Data Platform\", \"owner\": \"Alex Morgan\", \"ownerEmail\": \"alex.morgan@example.com\", \"steward\": \"Sam Taylor\", \"platform\": \"snowflake\", \"location\": \"ANALYTICS.SALES\", \"server\": \"production-warehouse\", \"tables\": [{\"name\": \"customers\", \"description\": \"Pseudonymous customer profile attributes for sales analysis.\", \"granularity\": \"One record per customer_id.\", \"fields\": [{\"name\": \"customer_id\", \"physicalName\": \"CUSTOMER_ID\", \"logicalType\": \"string\", \"physicalType\": \"varchar(36)\", \"classification\": \"restricted\", \"required\": true, \"primaryKey\": true, \"description\": \"Pseudonymous customer identifier; not a direct identifier.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"customer_segment\", \"physicalName\": \"CUSTOMER_SEGMENT\", \"logicalType\": \"string\", \"physicalType\": \"varchar(32)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Current commercial segment assigned to the customer.\", \"relationship\": \"\", \"values\": [\"new\", \"returning\", \"loyal\"], \"examples\": []}, {\"name\": \"country_code\", \"physicalName\": \"COUNTRY_CODE\", \"logicalType\": \"string\", \"physicalType\": \"char(2)\", \"classification\": \"public\", \"required\": false, \"primaryKey\": false, \"description\": \"Two-letter country code associated with the customer account.\", \"relationship\": \"\", \"values\": [], \"examples\": [\"DE\", \"FR\"]}, {\"name\": \"marketing_opt_in\", \"physicalName\": \"MARKETING_OPT_IN\", \"logicalType\": \"boolean\", \"physicalType\": \"boolean\", \"classification\": \"restricted\", \"required\": true, \"primaryKey\": false, \"description\": \"Whether the customer has opted in to marketing communications.\", \"relationship\": \"\", \"values\": [], \"examples\": []}]}], \"slas\": [], \"roles\": [{\"name\": \"sales_analyst_read\", \"access\": \"read\", \"description\": \"Read access for approved cohort analysis. Restricted attributes must remain in approved analytics workspaces and must not be used to identify individuals.\", \"approvers\": \"Requester's reporting manager → Revenue Data Platform Owner\"}, {\"name\": \"customer_data_steward\", \"access\": \"read\", \"description\": \"Restricted read access for authorized customer data stewardship.\", \"approvers\": \"Customer Data Steward → Data Protection Officer\"}, {\"name\": \"sales_pipeline_write\", \"access\": \"write\", \"description\": \"Approved ingestion service principal only; enforce access through warehouse IAM.\", \"approvers\": \"Revenue Data Platform Owner → Data Platform Security\"}]}",
+      "sourceProvider": "github",
+      "repository": "example/data-contracts",
+      "branch": "main",
+      "revision": "0123456789abcdef",
+      "generatedAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "id": "urn:datacontract:commerce:sales-order-lines",
+      "name": "Sales Order Lines",
+      "domain": "commerce",
+      "status": "active",
+      "owner": "Alex Morgan",
+      "productJson": "{\"id\": \"urn:datacontract:commerce:sales-order-lines\", \"contractId\": \"urn:datacontract:commerce:sales-order-lines\", \"odcsVersion\": \"3.2.0\", \"name\": \"Sales Order Lines\", \"tableName\": \"sales_order_lines\", \"domain\": \"commerce\", \"category\": \"commerce\", \"version\": \"1.0.0\", \"status\": \"active\", \"purpose\": \"One record for each product line within a sales order.\", \"usage\": \"Use for product performance, units sold, discount, and basket analysis.\", \"limitations\": \"Amounts are in the parent order's currency. Join to sales_orders to obtain the currency and order status. The order_id is classified as restricted.\", \"ownerTeam\": \"Revenue Data Platform\", \"owner\": \"Alex Morgan\", \"ownerEmail\": \"alex.morgan@example.com\", \"steward\": \"Sam Taylor\", \"platform\": \"snowflake\", \"location\": \"ANALYTICS.SALES\", \"server\": \"production-warehouse\", \"tables\": [{\"name\": \"sales_order_lines\", \"description\": \"One row per product line within a sales order.\", \"granularity\": \"One record per order_id and line_number.\", \"fields\": [{\"name\": \"order_id\", \"physicalName\": \"ORDER_ID\", \"logicalType\": \"string\", \"physicalType\": \"varchar(36)\", \"classification\": \"restricted\", \"required\": true, \"primaryKey\": true, \"description\": \"Identifier of the parent order.\", \"relationship\": \"sales_orders.order_id\", \"values\": [], \"examples\": []}, {\"name\": \"line_number\", \"physicalName\": \"LINE_NUMBER\", \"logicalType\": \"integer\", \"physicalType\": \"integer\", \"classification\": \"public\", \"required\": true, \"primaryKey\": true, \"description\": \"1-based position of this line within the order.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"product_sku\", \"physicalName\": \"PRODUCT_SKU\", \"logicalType\": \"string\", \"physicalType\": \"varchar(64)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Stock keeping unit identifying the purchased product.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"quantity\", \"physicalName\": \"QUANTITY\", \"logicalType\": \"integer\", \"physicalType\": \"integer\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Number of units purchased on this line.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"unit_price\", \"physicalName\": \"UNIT_PRICE\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Price per unit at the time of purchase, in the order currency.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"line_discount_amount\", \"physicalName\": \"LINE_DISCOUNT_AMOUNT\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Discount applied to this line, in the order currency.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"line_total_amount\", \"physicalName\": \"LINE_TOTAL_AMOUNT\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Net line amount after discount and before tax.\", \"relationship\": \"\", \"values\": [], \"examples\": []}]}], \"slas\": [], \"roles\": [{\"name\": \"sales_analyst_read\", \"access\": \"read\", \"description\": \"Read access for approved sales analytics in authorized workspaces.\", \"approvers\": \"Requester's reporting manager → Revenue Data Platform Owner\"}, {\"name\": \"sales_pipeline_write\", \"access\": \"write\", \"description\": \"Approved ingestion service principal only; enforce access through warehouse IAM.\", \"approvers\": \"Revenue Data Platform Owner → Data Platform Security\"}]}",
+      "sourceProvider": "github",
+      "repository": "example/data-contracts",
+      "branch": "main",
+      "revision": "0123456789abcdef",
+      "generatedAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "id": "urn:datacontract:commerce:sales-orders",
+      "name": "Sales Orders",
+      "domain": "commerce",
+      "status": "active",
+      "owner": "Alex Morgan",
+      "productJson": "{\"id\": \"urn:datacontract:commerce:sales-orders\", \"contractId\": \"urn:datacontract:commerce:sales-orders\", \"odcsVersion\": \"3.2.0\", \"name\": \"Sales Orders\", \"tableName\": \"sales_orders\", \"domain\": \"commerce\", \"category\": \"commerce\", \"version\": \"1.0.0\", \"status\": \"active\", \"purpose\": \"One record for each order submitted through the commerce platform.\", \"usage\": \"Use for order-volume, revenue, status, and sales trend reporting.\", \"limitations\": \"Monetary amounts remain in the transaction currency. Test and cancelled orders are included; filter by order_status when analyzing completed sales. Customer identifiers are pseudonymous and must not be used to re-identify individuals.\", \"ownerTeam\": \"Revenue Data Platform\", \"owner\": \"Alex Morgan\", \"ownerEmail\": \"alex.morgan@example.com\", \"steward\": \"Sam Taylor\", \"platform\": \"snowflake\", \"location\": \"ANALYTICS.SALES\", \"server\": \"production-warehouse\", \"tables\": [{\"name\": \"sales_orders\", \"description\": \"One row per order placed in the commerce platform.\", \"granularity\": \"One record per order_id.\", \"fields\": [{\"name\": \"order_id\", \"physicalName\": \"ORDER_ID\", \"logicalType\": \"string\", \"physicalType\": \"varchar(36)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": true, \"description\": \"Stable identifier assigned to the order.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"order_date\", \"physicalName\": \"ORDER_DATE\", \"logicalType\": \"date\", \"physicalType\": \"date\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Calendar date on which the customer submitted the order.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"order_updated_at\", \"physicalName\": \"ORDER_UPDATED_AT\", \"logicalType\": \"timestamp\", \"physicalType\": \"timestamp_ntz\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"UTC timestamp of the most recent order update.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"customer_id\", \"physicalName\": \"CUSTOMER_ID\", \"logicalType\": \"string\", \"physicalType\": \"varchar(36)\", \"classification\": \"restricted\", \"required\": true, \"primaryKey\": false, \"description\": \"Pseudonymous identifier linking the order to its customer.\", \"relationship\": \"customers.customer_id\", \"values\": [], \"examples\": []}, {\"name\": \"order_status\", \"physicalName\": \"ORDER_STATUS\", \"logicalType\": \"string\", \"physicalType\": \"varchar(20)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Current lifecycle status of the order.\", \"relationship\": \"\", \"values\": [\"placed\", \"fulfilled\", \"cancelled\", \"test\"], \"examples\": []}, {\"name\": \"currency_code\", \"physicalName\": \"CURRENCY_CODE\", \"logicalType\": \"string\", \"physicalType\": \"char(3)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"ISO 4217 currency code for all monetary values on this order.\", \"relationship\": \"\", \"values\": [], \"examples\": [\"EUR\", \"USD\"]}, {\"name\": \"subtotal_amount\", \"physicalName\": \"SUBTOTAL_AMOUNT\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Sum of order-line amounts before tax, in currency_code.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"tax_amount\", \"physicalName\": \"TAX_AMOUNT\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Total tax charged for the order, in currency_code.\", \"relationship\": \"\", \"values\": [], \"examples\": []}, {\"name\": \"total_amount\", \"physicalName\": \"TOTAL_AMOUNT\", \"logicalType\": \"number\", \"physicalType\": \"number(14,2)\", \"classification\": \"public\", \"required\": true, \"primaryKey\": false, \"description\": \"Amount charged for the order including tax, in currency_code.\", \"relationship\": \"\", \"values\": [], \"examples\": []}]}], \"slas\": [{\"label\": \"freshness\", \"value\": \"24 hours\", \"field\": \"sales_orders.order_updated_at\"}, {\"label\": \"retention\", \"value\": \"P7Y\", \"field\": \"sales_orders.order_date\"}], \"roles\": [{\"name\": \"sales_analyst_read\", \"access\": \"read\", \"description\": \"Read access for approved sales analytics. Do not attempt to re-identify customers or export row-level data outside approved workspaces.\", \"approvers\": \"Requester's reporting manager → Revenue Data Platform Owner\"}, {\"name\": \"sales_pipeline_write\", \"access\": \"write\", \"description\": \"Approved ingestion service principal only; enforce access through warehouse IAM.\", \"approvers\": \"Revenue Data Platform Owner → Data Platform Security\"}]}",
+      "sourceProvider": "github",
+      "repository": "example/data-contracts",
+      "branch": "main",
+      "revision": "0123456789abcdef",
+      "generatedAt": "2026-01-01T08:00:00+00:00"
+    }
+  ],
+  "issues": [
+    {
+      "path": "data_products/customers.yml",
+      "status": "ok",
+      "message": "",
+      "revision": "0123456789abcdef",
+      "runAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "path": "data_products/sales_order_lines.yml",
+      "status": "ok",
+      "message": "",
+      "revision": "0123456789abcdef",
+      "runAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "path": "data_products/sales_orders.yml",
+      "status": "ok",
+      "message": "",
+      "revision": "0123456789abcdef",
+      "runAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "path": "data_products/legacy_orders.yml",
+      "status": "error",
+      "message": "invalid YAML: mapping values are not allowed here",
+      "revision": "0123456789abcdef",
+      "runAt": "2026-01-01T08:00:00+00:00"
+    },
+    {
+      "path": "data_products/draft_inventory.yml",
+      "status": "warning",
+      "message": "no team member with an owner role",
+      "revision": "0123456789abcdef",
+      "runAt": "2026-01-01T08:00:00+00:00"
+    }
+  ]
+}

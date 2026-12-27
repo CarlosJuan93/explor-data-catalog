@@ -4,6 +4,9 @@ frontend/node_modules/
 frontend/.env.local
 rayfin/.env
 rayfin/.deployments.json
+# Deployment-specific: created from rayfin.example.yml / `rayfin connector add` by `npm run setup`.
+rayfin/rayfin.yml
+rayfin/connectors/*/metadata.json
 rayfin/.temp/
 dist/
 frontend/static-app.zip

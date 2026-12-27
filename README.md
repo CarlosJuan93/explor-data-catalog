@@ -1,56 +1,107 @@
 # EXPLOR Data Catalog
 
-EXPLOR displays one catalog entry for each Open Data Contract Standard YAML file in
-`data_products/`. The app does not embed product metadata; it reads the latest published
-snapshot from a Lakehouse table that the Fabric notebook refreshes.
+[![CI](https://github.com/CarlosJuan93/fabric-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosJuan93/fabric-demo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Refresh flow
+A lightweight, **Git-native data catalog for Microsoft Fabric**. Domains describe their data
+products as [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/)
+(ODCS) YAML files in a Git repository; EXPLOR publishes them as a searchable catalog with
+schemas, ownership, service levels and access guidance.
 
-1. Domains add or update contracts in `data_products/` through a pull request to `main`.
-2. The Fabric notebook item under `fabric/EXPLOR Catalog Refresh.Notebook/` reads the
-   configured GitHub or Azure DevOps branch, archives that run's raw YAMLs under
-   `Files/data_products/YYYYMMDD/<commit-sha>/`, validates them, and overwrites the Delta
-   table `catalog_products` in its default Lakehouse.
-3. Run the notebook once to seed the Lakehouse, then configure its daily schedule in Fabric.
-   EXPLOR reads the table when opened and checks for updates every five minutes.
-4. The Lakehouse SQL analytics endpoint exposes the table read-only as `dbo.catalog_products`.
-   The Rayfin app reads it through the `catalog` connector (`fabric-sqlanalytics`, app
-   identity); it does not start or need permission to run the notebook.
+![EXPLOR catalog](docs/screenshot.png)
 
-The notebook configuration at the top of `notebook-content.py` is per deployment. Store the
-repository read token in the configured Azure Key Vault under the secret named by
-`SOURCE_TOKEN_SECRET_NAME`. The notebook installs pinned PyYAML at the start of each Spark
-session. For GitHub, use a fine-grained token with repository contents read access; for Azure
-DevOps, use a token with Code Read access. No repository credential belongs in this repository
-or the browser.
+**Good fit:** teams on Fabric that manage data contracts in Git and want a simple, read-only
+catalog on top. **Not a replacement** for Microsoft Purview or OpenMetadata: there is no lineage,
+data quality monitoring or access-request workflow.
 
-Connect Fabric Git integration to the repository's `main` branch and the `fabric/` folder,
-then sync. Fabric creates the notebook from the checked-in item definition. Create or select
-a Lakehouse and attach it as the notebook's default Lakehouse. Enable the workspace identity
-and grant it **Key Vault Secrets User** on the vault (plus the repository read token's required
-permissions). Configure a daily run in the notebook's Fabric **Schedule** settings; schedules
-and Key Vault permissions are workspace settings and aren't stored in Git.
+## How it works
 
-The notebook uses `%pip` for the pinned PyYAML dependency at session startup. Fabric disables
-inline package installation in pipeline runs by default; if the notebook is later run from a
-pipeline, enable `_inlineInstallationEnabled` for that notebook activity.
-
-## App
-
-The Rayfin app lives in `apps/explor-catalog/`, deliberately outside `fabric/` so that Fabric
-Git sync does not manage or delete its source. The Rayfin CLI reads `rayfin/rayfin.yml`
-(not a `rayfin.yml` in the project root).
-
-```powershell
-cd apps/explor-catalog
-npm install
-npm --prefix frontend install
-npx rayfin up
+```mermaid
+flowchart LR
+    A[ODCS YAML files<br/>GitHub or Azure DevOps] -->|daily, notebook| B[Fabric notebook<br/>map + validate]
+    B -->|Delta tables| C[(Lakehouse<br/>catalog_products<br/>catalog_import_report)]
+    C -->|SQL analytics endpoint<br/>read-only connector| D[EXPLOR app<br/>Rayfin on Fabric]
 ```
 
-The app uses the existing Fabric sign-in and never receives the repository token. A merged
-contract appears after the next scheduled notebook run.
+1. Contracts are changed through pull requests in `data_products/` (or any folder you configure).
+2. The notebook `fabric/EXPLOR Catalog Refresh.Notebook` reads the branch, archives the raw YAML
+   files under `Files/data_products/<date>/<commit>/` and writes two Delta tables.
+3. The app reads the tables through the Rayfin `fabric-sqlanalytics` connector (read-only, app
+   identity). It never starts the notebook and never sees a repository token.
 
-To point the app at another Lakehouse, re-run `npx rayfin connector add --type
-fabric-sqlanalytics --workspace-id <id> --item-id <lakehouse-id> --name catalog --operations
-read`, then `npx rayfin up`.
+## Quick start
+
+**Requirements:** a Fabric workspace in which Rayfin apps are available, Node.js 20, 22 or 24,
+and a repository with ODCS contracts (the examples in `data_products/` work out of the box).
+
+### 1. Notebook (Fabric)
+
+1. Create a Lakehouse and connect the workspace to this repository with Fabric Git integration
+   (branch `main`, folder `fabric/`), then **Update all**. Attach the Lakehouse as the notebook's
+   default Lakehouse.
+2. Open the first cell of the notebook, **Configuration**, and set `SOURCE_REPOSITORY_URL`,
+   `SOURCE_BRANCH` and `SOURCE_PATH`.
+3. Run the notebook once. It prints a line per contract that is not clean; afterwards the Lakehouse
+   contains `catalog_products` and `catalog_import_report`.
+4. Add a daily run under the notebook's **Schedule**.
+
+| Repository | Configuration |
+| --- | --- |
+| Public | Set `KEY_VAULT_URL = ""`. No token, no Key Vault. |
+| Private | Store a read-only token in Azure Key Vault, set `KEY_VAULT_URL` and `SOURCE_TOKEN_SECRET_NAME`, enable the workspace identity and grant it **Key Vault Secrets User**. GitHub: fine-grained token with *Contents: read*. Azure DevOps: *Code (Read)*. |
+
+### 2. App
+
+```bash
+cd apps/explor-catalog
+npm run setup            # asks for workspace ID and Lakehouse ID, registers the connector
+npx rayfin up            # signs in, builds and deploys
+```
+
+Options: `--workspace-id <guid> --lakehouse-id <guid> --deploy --dry-run --skip-install`.
+The setup creates `rayfin/rayfin.yml` from `rayfin/rayfin.example.yml`. The Rayfin CLI reads that
+file, not a `rayfin.yml` in the project root. It is git-ignored because it contains your IDs.
+
+## Data contracts and the import report
+
+EXPLOR accepts ODCS v3 contracts liberally. A contract is shown if it is a YAML mapping that looks
+like a data contract; missing optional sections only produce **warnings**:
+
+- ODCS 3.0 (`team: {name, members}`) and 3.1 (`team: [...]`) team layouts, string or object
+  `description`, nested properties, servers as list or map.
+- No `id` falls back to the file path; classifications are normalised (`Confidential` → `restricted`).
+- Files that are not data contracts are **skipped**; invalid YAML or duplicate ids are **errors**.
+  Only the affected file is left out, the rest of the catalog is still published.
+
+Every run writes one row per file to `catalog_import_report`. The app shows a notice with the files
+that have warnings or errors. If *no* file is usable, or in `STRICT` mode on any error, the run stops
+and the previously published catalog stays untouched.
+
+Conventions can be changed in the notebook configuration through `MAPPING_OPTIONS`, for example
+`{"owner_roles": ("owner", "product lead"), "classification_aliases": {"vertraulich": "restricted"}}`.
+This is a structural check, not a validation against the full ODCS JSON schema.
+
+## Development
+
+```bash
+pip install -e ".[dev]" && pytest              # core logic
+python scripts/sync_notebook.py                # embed core.py into the notebook
+cd apps/explor-catalog/frontend && npm install && npm run dev:mock   # UI with sample data
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Good to know
+
+- **Access:** the connector runs as the app owner, so every signed-in user who can open the app
+  sees the whole catalog. Access roles in the contracts describe intent; enforce permissions in
+  your data platform.
+- **Fabric Git folder:** Fabric Git integration also commits generated artifacts of the deployed
+  app into `fabric/` (for example `explor-data-catalog.AppBackend`). The app source lives in
+  `apps/` so that sync cannot delete it.
+- **Rayfin** is a young product (CLI 2.x); this project pins version 2.1.0.
+- Only GitHub and Azure DevOps are supported as contract sources.
+
+## License
+
+[MIT](LICENSE)
