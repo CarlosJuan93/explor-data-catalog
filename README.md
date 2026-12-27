@@ -31,19 +31,28 @@ flowchart LR
 
 ## Quick start
 
-**Requirements:** a Fabric workspace in which Rayfin apps are available, Node.js 20, 22 or 24,
-and a repository with ODCS contracts (the examples in `data_products/` work out of the box).
+**Requirements:** a Fabric workspace in which Rayfin apps are available, Node.js 20, 22 or 24
+(not 26), and a repository with ODCS contracts (the examples in `data_products/` work out of the
+box).
 
-### 1. Notebook (Fabric)
+**Order matters:** first create the tables (step 1), then deploy the app (step 2). The app deploy
+reads the table definitions from the Lakehouse SQL analytics endpoint.
+
+### 1. Notebook and pipeline (Fabric)
 
 1. Create a Lakehouse and connect the workspace to this repository with Fabric Git integration
    (branch `main`, folder `fabric/`), then **Update all**. Attach the Lakehouse as the notebook's
    default Lakehouse.
 2. Open the first cell of the notebook, **Configuration**, and set `SOURCE_REPOSITORY_URL`,
    `SOURCE_BRANCH` and `SOURCE_PATH`.
-3. Run the notebook once. It prints a line per contract that is not clean; afterwards the Lakehouse
-   contains `catalog_products` and `catalog_import_report`.
+3. Run the pipeline `pl_explor_refresh` once (or the notebook). It prints a line per contract that is
+   not clean; afterwards the Lakehouse contains `catalog_products` and `catalog_import_report`.
+   Wait a few minutes until the SQL analytics endpoint shows both tables, for example
+   `SELECT TOP 1 * FROM dbo.catalog_import_report`.
 4. Add a daily run under the **Schedule** of the pipeline `pl_explor_refresh` (it runs the notebook).
+
+The notebook does not install packages: PyYAML is part of the Fabric runtime, and `%pip` is
+disabled in pipeline runs.
 
 | Repository | Configuration |
 | --- | --- |
@@ -57,6 +66,21 @@ cd apps/explor-catalog
 npm run setup            # asks for workspace ID and Lakehouse ID, registers the connector
 npx rayfin up            # signs in, builds and deploys
 ```
+
+On Windows PowerShell, use `npx.cmd` if script execution is disabled. The IDs are the GUIDs in the
+workspace URL (`/groups/<id>`) and the Lakehouse URL (`/lakehouses/<id>`).
+
+Check the output of `rayfin up`: a line like `Connector "catalog" apply failed` means the tables
+were not visible yet. Wait a few minutes and run `npx rayfin up connector apply --name catalog`.
+Without it the app shows *No schema document exists for this artifact*.
+
+**Troubleshooting**
+
+| Message | Cause and fix |
+| --- | --- |
+| `The API for GraphQL item "..._gql" already exists for this app` | A previous app item left a hidden GraphQL item. Delete the *App* item in the workspace, also from the workspace recycle bin, delete `rayfin/.deployments.json` and run `npx rayfin up` again. |
+| `No schema document exists for this artifact` | The connector was not applied, see above. |
+| `InternalError ... during function execution` | Outdated app from an old Git sync. Delete the app item and deploy again with `npx rayfin up`. |
 
 Options: `--workspace-id <guid> --lakehouse-id <guid> --deploy --dry-run --skip-install`.
 The setup creates `rayfin/rayfin.yml` from `rayfin/rayfin.example.yml`. The Rayfin CLI reads that
@@ -96,9 +120,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Access:** the connector runs as the app owner, so every signed-in user who can open the app
   sees the whole catalog. Access roles in the contracts describe intent; enforce permissions in
   your data platform.
-- **Fabric Git folder:** Fabric Git integration also commits generated artifacts of the deployed
-  app into `fabric/` (for example `explor-data-catalog.AppBackend`). The app source lives in
-  `apps/` so that sync cannot delete it.
+- **The app is not part of Git sync.** `fabric/` only contains the Lakehouse, notebook and pipeline.
+  The app is deployed with `npx rayfin up` from `apps/explor-catalog`; Git sync neither creates nor
+  updates it. In the Fabric **Source control** panel do not commit the *App* item: it only holds
+  generated build output, and syncing it back later restores an outdated app.
 - **Rayfin** is a young product (CLI 2.x); this project pins version 2.1.0.
 - Only GitHub and Azure DevOps are supported as contract sources.
 
