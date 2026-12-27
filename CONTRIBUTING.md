@@ -8,7 +8,7 @@ Thanks for helping to improve EXPLOR! Issues and pull requests are welcome.
 | --- | --- |
 | `src/explor_catalog/core.py` | Contract mapping, import report, GitHub/Azure DevOps access (tested, pure Python) |
 | `tests/` | Unit tests for the core |
-| | `fabric/nb_explor_refresh.Notebook/` | Fabric notebook. The core is embedded between two marker comments |
+| `fabric/nb_explor_refresh.Notebook/` | Fabric notebook. The core is embedded between two marker comments |
 | `fabric/pl_explor_refresh.DataPipeline/` | Fabric pipeline that runs the notebook (scheduling) |
 | `setup/nb_setup.ipynb` | Setup notebook: creates Lakehouse, notebook and pipeline in a workspace through the Fabric REST API |
 | `apps/explor-catalog/` | Rayfin app (Vite frontend and Lakehouse SQL connector) |

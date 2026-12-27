@@ -1,6 +1,6 @@
 # EXPLOR Data Catalog
 
-[![CI](https://github.com/CarlosJuan93/fabric-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosJuan93/fabric-demo/actions/workflows/ci.yml)
+[![CI](https://github.com/CarlosJuan93/explor-data-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/CarlosJuan93/explor-data-catalog/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A lightweight, **Git-native data catalog for Microsoft Fabric**. Domains describe their data
@@ -24,29 +24,42 @@ flowchart LR
 ```
 
 1. Contracts are changed through pull requests in `data_products/` (or any folder you configure).
-2. The notebook `fabric/nb_explor_refresh.Notebook` (started by the pipeline `pl_explor_refresh`) reads the branch, archives the raw YAML
+2. The notebook `nb_explor_refresh` (started by the pipeline `pl_explor_refresh`, which you can
+   schedule) reads the branch, archives the raw YAML
    files under `Files/data_products/<date>/<commit>/` and writes two Delta tables.
 3. The app reads the tables through the Rayfin `fabric-sqlanalytics` connector (read-only, app
    identity). It never starts the notebook and never sees a repository token.
 
 ## Quick start
 
-**Requirements:** a Fabric workspace in which Rayfin apps are available, Node.js 20, 22 or 24
-(not 26), and a repository with ODCS contracts (the examples in `data_products/` work out of the
-box).
+**Requirements:** a Fabric workspace with capacity in which Rayfin apps are available, and a
+repository with ODCS contracts (the examples in `data_products/` work out of the box). For the app
+deployment (step 2) you also need Git and Node.js 20, 22 or 24 (not 26) on your computer.
 
 **Order matters:** first create the tables (step 1), then deploy the app (step 2). The app deploy
 reads the table definitions from the Lakehouse SQL analytics endpoint.
 
 ### Fastest start: setup notebook
 
-No fork and no Git integration needed. Download [`setup/nb_setup.ipynb`](setup/nb_setup.ipynb), import
-it into an empty Fabric workspace (**Import → Notebook**), attach no Lakehouse, adjust the
-configuration cell (at least `SOURCE_REPOSITORY_URL` for your own contracts) and **Run all**. It
-creates the Lakehouse, notebook and pipeline, runs the pipeline once and prints the exact commands
-for the app (step 2 below). You can run it again safely. Alternatively follow the manual steps.
+No fork and no Git integration needed. You need to be Admin or Member of the workspace.
 
-### 1. Notebook and pipeline (Fabric)
+1. Download the setup notebook
+   [`nb_setup.ipynb`](https://raw.githubusercontent.com/CarlosJuan93/explor-data-catalog/main/setup/nb_setup.ipynb)
+   (right-click, *Save link as*; it is also in this repository under `setup/`).
+2. In an empty Fabric workspace choose **Import → Notebook → From this computer** and select the
+   file. Do not attach a Lakehouse.
+3. Open the notebook and adjust the **Configuration** cell: `SOURCE_REPOSITORY_URL`, `SOURCE_BRANCH`
+   and `SOURCE_PATH` point to your contracts. For a private repository also set `KEY_VAULT_URL` and
+   `SOURCE_TOKEN_SECRET_NAME` (see the table below). The defaults load the example contracts.
+4. Choose **Run all**. It creates the Lakehouse `lh_explor`, the notebook `nb_explor_refresh` and
+   the pipeline `pl_explor_refresh`, runs the pipeline once and prints the commands for the app.
+5. Run those commands on your computer (step 2 below) and add a **Schedule** to the pipeline.
+
+The notebook downloads the EXPLOR files anonymously, so `INSTALL_REPOSITORY` must be a public
+repository (this one or a public fork). It can be run again safely: existing items are updated,
+not duplicated. Prefer to manage everything in Git? Follow the manual steps instead.
+
+### 1. Notebook and pipeline (Fabric, manual)
 
 1. Create a Lakehouse and connect the workspace to this repository with Fabric Git integration
    (branch `main`, folder `fabric/`), then **Update all**. Attach the Lakehouse as the notebook's
@@ -65,18 +78,25 @@ disabled in pipeline runs.
 | Repository | Configuration |
 | --- | --- |
 | Public | Set `KEY_VAULT_URL = ""`. No token, no Key Vault. |
-| Private | Store a read-only token in Azure Key Vault, set `KEY_VAULT_URL` and `SOURCE_TOKEN_SECRET_NAME`, enable the workspace identity and grant it **Key Vault Secrets User**. GitHub: fine-grained token with *Contents: read*. Azure DevOps: *Code (Read)*. |
+| Private | Store a read-only token in Azure Key Vault and set `KEY_VAULT_URL` and `SOURCE_TOKEN_SECRET_NAME`. The identity that runs the notebook needs the role **Key Vault Secrets User** on the vault. GitHub: fine-grained token with *Contents: read*. Azure DevOps: *Code (Read)*. |
+
+These two values are only used to read your contracts, never to install EXPLOR.
 
 ### 2. App
 
 ```bash
-cd apps/explor-catalog
+git clone https://github.com/CarlosJuan93/explor-data-catalog
+cd explor-data-catalog/apps/explor-catalog
 npm run setup            # asks for workspace ID and Lakehouse ID, registers the connector
 npx rayfin up            # signs in, builds and deploys
 ```
 
 On Windows PowerShell, use `npx.cmd` if script execution is disabled. The IDs are the GUIDs in the
-workspace URL (`/groups/<id>`) and the Lakehouse URL (`/lakehouses/<id>`).
+workspace URL (`/groups/<id>`) and the Lakehouse URL (`/lakehouses/<id>`); the setup notebook
+prints the complete command. Options: `--workspace-id <guid> --lakehouse-id <guid> --deploy
+--dry-run --skip-install`. The setup creates `rayfin/rayfin.yml` from `rayfin/rayfin.example.yml`.
+The Rayfin CLI reads that file, not a `rayfin.yml` in the project root. It is git-ignored because it
+contains your IDs.
 
 Check the output of `rayfin up`: a line like `Connector "catalog" apply failed` means the tables
 were not visible yet. Wait a few minutes and run `npx rayfin up connector apply --name catalog`.
@@ -89,10 +109,6 @@ Without it the app shows *No schema document exists for this artifact*.
 | `The API for GraphQL item "..._gql" already exists for this app` | A previous app item left a hidden GraphQL item. Delete the *App* item in the workspace, also from the workspace recycle bin, delete `rayfin/.deployments.json` and run `npx rayfin up` again. |
 | `No schema document exists for this artifact` | The connector was not applied, see above. |
 | `InternalError ... during function execution` | Outdated app from an old Git sync. Delete the app item and deploy again with `npx rayfin up`. |
-
-Options: `--workspace-id <guid> --lakehouse-id <guid> --deploy --dry-run --skip-install`.
-The setup creates `rayfin/rayfin.yml` from `rayfin/rayfin.example.yml`. The Rayfin CLI reads that
-file, not a `rayfin.yml` in the project root. It is git-ignored because it contains your IDs.
 
 ## Data contracts and the import report
 

@@ -6,8 +6,8 @@
 //   npm run setup -- --dry-run          print what would happen
 //
 // It installs dependencies, creates rayfin/rayfin.yml from the example, registers the Lakehouse
-// SQL analytics connector, and optionally deploys. Run the Fabric notebook once before deploying
-// so the catalog tables exist.
+// SQL analytics connector, and optionally deploys. Run the pipeline pl_explor_refresh once before
+// deploying so the catalog tables exist.
 
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -131,5 +131,5 @@ if (flag("deploy")) {
   step("Deploying");
   run("npx", ["rayfin", "up"]);
 } else {
-  console.log("\n✔ Setup complete. Run the Fabric notebook once, then deploy with: npx rayfin up");
+  console.log("\n✔ Setup complete. Run the pipeline pl_explor_refresh once, then deploy with: npx rayfin up");
 }
