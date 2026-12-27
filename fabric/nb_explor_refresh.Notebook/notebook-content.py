@@ -20,6 +20,31 @@
 # META   }
 # META }
 
+# MARKDOWN ********************
+
+# # nb_explor_refresh – EXPLOR Data Catalog refresh
+#
+# Reads the **ODCS data contracts** (YAML) from a Git repository and publishes the current
+# catalog snapshot to the Lakehouse `lh_explor`. The EXPLOR app reads these tables.
+#
+# | Step | Cell | What happens |
+# | --- | --- | --- |
+# | 1 | Install | Installs PyYAML, the only dependency |
+# | 2 | Configuration | Source repository, branch, folder and optional token – the only cell you edit |
+# | 3 | Core | Generated code: loads the YAML files, maps and validates the contracts |
+# | 4 | Run | Archives the raw files, writes the Delta tables and prints a report |
+#
+# **Output**
+# - `catalog_products` – one row per usable data product (replaced on every run)
+# - `catalog_import_report` – one row per file with status `ok`, `warning`, `skipped` or `error`
+# - `Files/data_products/<date>/<commit>/` – archive of the raw YAML files of the run
+#
+# **Scheduling:** run through the pipeline `pl_explor_refresh`.
+
+# MARKDOWN ********************
+
+# ## 1. Install dependencies
+
 # CELL ********************
 
 %pip install pyyaml==6.0.2
@@ -30,6 +55,21 @@
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# MARKDOWN ********************
+
+# ## 2. Configuration
+#
+# The only cell you normally edit.
+#
+# | Parameter | Meaning |
+# | --- | --- |
+# | `SOURCE_PROVIDER` | `github` or `azure-devops` |
+# | `SOURCE_REPOSITORY_URL`, `SOURCE_BRANCH`, `SOURCE_PATH` | Repository, branch and folder that contain the YAML contracts |
+# | `KEY_VAULT_URL`, `SOURCE_TOKEN_SECRET_NAME` | **Public repository: leave empty** (anonymous access). Private repository: Key Vault and secret name of a read-only token |
+# | `GITHUB_API_URL` | Only for GitHub Enterprise Server |
+# | `MAPPING_OPTIONS` | Optional mapping conventions (owner roles, classification aliases, ...) |
+# | `STRICT` | `False`: broken contracts are reported and skipped. `True`: any error stops the run and the published catalog stays unchanged |
 
 # CELL ********************
 
@@ -43,10 +83,10 @@ SOURCE_REPOSITORY_URL = "https://github.com/CarlosJuan93/fabric-demo"
 SOURCE_BRANCH = "main"
 SOURCE_PATH = "data_products"
 
-# Public repository: leave KEY_VAULT_URL empty, no token and no Key Vault are needed.
+# Public repository: leave both values empty, no token and no Key Vault are needed.
 # Private repository: Key Vault URL and the name of the secret that holds a read-only token.
-KEY_VAULT_URL = "https://kv-explor.vault.azure.net/"
-SOURCE_TOKEN_SECRET_NAME = "token"
+KEY_VAULT_URL = ""
+SOURCE_TOKEN_SECRET_NAME = ""
 
 # GitHub Enterprise Server: set the API URL, e.g. "https://github.example.com/api/v3".
 GITHUB_API_URL = "https://api.github.com"
@@ -65,6 +105,14 @@ STRICT = False
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# MARKDOWN ********************
+
+# ## 3. Core (generated)
+#
+# Loads the contracts from GitHub or Azure DevOps, maps them to catalog products and validates them.
+# **Do not edit here:** this block is generated from `src/explor_catalog/core.py` by
+# `scripts/sync_notebook.py`. A bad contract never breaks the whole run, every file gets a report entry.
 
 # CELL ********************
 
@@ -594,6 +642,16 @@ def azure_devops_contract_files(repository_url, branch, source_path, token=""):
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# MARKDOWN ********************
+
+# ## 4. Run the refresh
+#
+# 1. Read the token from Key Vault (only if `KEY_VAULT_URL` is set, otherwise anonymous access)
+# 2. Download the contracts of the configured branch and archive the raw files under `Files/data_products/`
+# 3. Map and validate the contracts
+# 4. Write `catalog_import_report` (always, so problems are visible even if the run stops)
+# 5. Stop here if `STRICT` is set and errors exist, otherwise write `catalog_products`
 
 # CELL ********************
 

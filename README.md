@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 1. Contracts are changed through pull requests in `data_products/` (or any folder you configure).
-2. The notebook `fabric/EXPLOR Catalog Refresh.Notebook` reads the branch, archives the raw YAML
+2. The notebook `fabric/nb_explor_refresh.Notebook` (started by the pipeline `pl_explor_refresh`) reads the branch, archives the raw YAML
    files under `Files/data_products/<date>/<commit>/` and writes two Delta tables.
 3. The app reads the tables through the Rayfin `fabric-sqlanalytics` connector (read-only, app
    identity). It never starts the notebook and never sees a repository token.
@@ -43,7 +43,7 @@ and a repository with ODCS contracts (the examples in `data_products/` work out 
    `SOURCE_BRANCH` and `SOURCE_PATH`.
 3. Run the notebook once. It prints a line per contract that is not clean; afterwards the Lakehouse
    contains `catalog_products` and `catalog_import_report`.
-4. Add a daily run under the notebook's **Schedule**.
+4. Add a daily run under the **Schedule** of the pipeline `pl_explor_refresh` (it runs the notebook).
 
 | Repository | Configuration |
 | --- | --- |

@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "description": "Runs the notebook nb_explor_refresh. Schedule this pipeline to refresh the catalog.",
+    "activities": [
+      {
+        "name": "nb_explor_refresh",
+        "type": "TridentNotebook",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "typeProperties": {
+          "notebookId": "d7ffe48e-1b22-4a57-918a-0ec050893261",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    ]
+  }
+}
