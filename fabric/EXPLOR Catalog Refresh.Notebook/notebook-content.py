@@ -376,16 +376,49 @@ else:
 
 publish_contract_files(contract_files, commit_sha)
 snapshot = build_snapshot(SOURCE_PROVIDER, repository_name, commit_sha, contract_files)
-notebookutils.fs.mkdirs("Files/explor")
-notebookutils.fs.put(
-    DESTINATION_PATH,
-    json.dumps(snapshot, ensure_ascii=False),
-    True,
+
+# Publish the snapshot as a Delta table in the default Lakehouse. The Lakehouse
+# SQL analytics endpoint exposes it read-only as dbo.catalog_products, which is
+# what the Rayfin fabric-sqlanalytics connector queries.
+from pyspark.sql.types import StringType, StructField, StructType
+
+CATALOG_TABLE = "catalog_products"
+catalog_schema = StructType([
+    StructField(name, StringType(), True)
+    for name in (
+        "id", "name", "domain", "status", "owner", "product_json",
+        "source_provider", "repository", "branch", "revision", "generated_at",
+    )
+])
+generated_at = datetime.now(timezone.utc).isoformat()
+catalog_rows = [
+    (
+        str(product["id"]),
+        str(product.get("name") or ""),
+        str(product.get("domain") or ""),
+        str(product.get("status") or ""),
+        str(product.get("owner") or ""),
+        json.dumps(product, ensure_ascii=False),
+        snapshot["source"]["provider"],
+        snapshot["source"]["repository"],
+        snapshot["source"]["branch"],
+        snapshot["source"]["revision"],
+        generated_at,
+    )
+    for product in snapshot["products"]
+]
+(
+    spark.createDataFrame(catalog_rows, catalog_schema)
+    .write.mode("overwrite")
+    .option("overwriteSchema", "true")
+    .format("delta")
+    .saveAsTable(CATALOG_TABLE)
 )
+
 print(
     f"Stored {len(contract_files)} contract files and published "
     f"{len(snapshot['products'])} data products from {SOURCE_PROVIDER} "
-    f"{SOURCE_BRANCH} at {commit_sha[:12]}."
+    f"{SOURCE_BRANCH} at {commit_sha[:12]} to table {CATALOG_TABLE}."
 )
 
 # METADATA ********************

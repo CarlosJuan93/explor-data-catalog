@@ -1,0 +1,41 @@
+id: explor-data-catalog
+services:
+  auth:
+    expiryInMinutes: 60
+    password:
+      enabled: false
+    fabric:
+      enabled: true
+      externalEntraExchange: true
+    allowedRedirectUris:
+      - http://localhost:5173
+      - /auth/callback
+      - http://127.0.0.1:5173
+      - https://hasty-sand-b933d15242-switzerlandnorth.webapp.fabricapps.net
+    enabled: true
+  data:
+    dialect: ''
+    allowIntrospection: false
+    enabled: false
+  storage:
+    enabled: false
+  staticHosting:
+    path: frontend
+    root: .
+    folder: dist
+    buildCommand: npm run build
+    indexDocument: index.html
+    embedded:
+      only: false
+    enabled: true
+    assetAccess: protected
+    anonymousAccess: false
+  functions:
+    enabled: true
+    path: rayfin/functions
+    buildCommand: npm run build
+    auth:
+      type: application
+secrets:
+  - name: CATALOG_FILE_URL
+    description: OneLake URL of the catalog snapshot JSON file.

@@ -1,0 +1,13 @@
+{
+  "name": "explor-data-catalog",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "rayfin dev",
+    "functions:init": "rayfin functions init",
+    "up": "rayfin up"
+  },
+  "devDependencies": {
+    "@microsoft/rayfin-cli": "2.1.0"
+  }
+}
