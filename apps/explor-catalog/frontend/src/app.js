@@ -500,8 +500,32 @@ import {
 
   async function loadSnapshot() {
     const rayfin = await getRayfinClient();
-    const snapshot = await rayfin.functions.getCatalogSnapshot.invoke();
-    showSnapshot(snapshot);
+    const rows = await rayfin.connectors.catalog.CatalogProduct.select([
+      "id",
+      "name",
+      "productJson",
+      "sourceProvider",
+      "repository",
+      "branch",
+      "revision",
+      "generatedAt",
+    ]).execute();
+    if (rows.length === 0) throw new Error("The catalog table contains no data products yet.");
+
+    const first = rows[0];
+    const products = rows
+      .map((row) => JSON.parse(row.productJson))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    showSnapshot({
+      source: {
+        provider: first.sourceProvider,
+        repository: first.repository,
+        branch: first.branch,
+        revision: first.revision,
+      },
+      generatedAt: first.generatedAt,
+      products,
+    });
     clearCatalogError();
   }
 

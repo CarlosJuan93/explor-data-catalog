@@ -14,7 +14,7 @@ services:
       - https://hasty-sand-b933d15242-switzerlandnorth.webapp.fabricapps.net
     enabled: true
   data:
-    dialect: ''
+    dialect: ""
     allowIntrospection: false
     enabled: false
   storage:
@@ -39,3 +39,13 @@ services:
 secrets:
   - name: CATALOG_FILE_URL
     description: OneLake URL of the catalog snapshot JSON file.
+connectors:
+  - name: catalog
+    type: fabric-sqlanalytics
+    config:
+      workspaceId: 687ad1a0-dbd2-4c9c-ba7c-875fa92b04ae
+      itemId: d8db07e5-1347-4bd7-8cf4-5d2eb07dbc27
+    auth:
+      type: application
+    operations:
+      - name: read

@@ -1,10 +1,11 @@
 import { RayfinClient, resolveRayfinConfig } from "@microsoft/rayfin-client";
 import { browserSession } from "@microsoft/rayfin-auth";
-import { functionsService } from "@microsoft/rayfin-functions";
+import { connectorsService } from "@microsoft/rayfin-connectors";
 import {
   ensureSignedInWithFabric,
   initEmbeddedAuth,
 } from "@microsoft/rayfin-auth-provider-fabric";
+import { connectorConfig as catalogConfig } from "../../../rayfin/connectors/catalog/schema";
 
 let client;
 let fabricAuthOptions;
@@ -38,7 +39,7 @@ export async function getRayfinClient() {
     runtimeConfig: resolved.runtimeConfig,
     auth: browserSession({ storage: true }),
     services: {
-      functions: functionsService(),
+      connectors: connectorsService({ configs: { catalog: catalogConfig } }),
     },
   });
   return client;
