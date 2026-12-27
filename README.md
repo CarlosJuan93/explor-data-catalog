@@ -38,6 +38,14 @@ box).
 **Order matters:** first create the tables (step 1), then deploy the app (step 2). The app deploy
 reads the table definitions from the Lakehouse SQL analytics endpoint.
 
+### Fastest start: setup notebook
+
+No fork and no Git integration needed. Download [`setup/nb_setup.ipynb`](setup/nb_setup.ipynb), import
+it into an empty Fabric workspace (**Import → Notebook**), attach no Lakehouse, adjust the
+configuration cell (at least `SOURCE_REPOSITORY_URL` for your own contracts) and **Run all**. It
+creates the Lakehouse, notebook and pipeline, runs the pipeline once and prints the exact commands
+for the app (step 2 below). You can run it again safely. Alternatively follow the manual steps.
+
 ### 1. Notebook and pipeline (Fabric)
 
 1. Create a Lakehouse and connect the workspace to this repository with Fabric Git integration

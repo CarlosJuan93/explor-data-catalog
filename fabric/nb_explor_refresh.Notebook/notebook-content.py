@@ -66,7 +66,7 @@
 
 # Where the data contracts (ODCS YAML files) live. "github" or "azure-devops".
 SOURCE_PROVIDER = "github"
-SOURCE_REPOSITORY_URL = "https://github.com/CarlosJuan93/fabric-demo"
+SOURCE_REPOSITORY_URL = "https://github.com/CarlosJuan93/explor-data-catalog"
 SOURCE_BRANCH = "main"
 SOURCE_PATH = "data_products"
 
