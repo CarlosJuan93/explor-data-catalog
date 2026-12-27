@@ -100,9 +100,28 @@ import {
     );
   }
 
+  const accentPalette = [
+    ["#0a84ff", "#5e5ce6"],
+    ["#30d158", "#00b8a9"],
+    ["#ff9f0a", "#ff375f"],
+    ["#bf5af2", "#5e5ce6"],
+    ["#64d2ff", "#0a84ff"],
+    ["#ff375f", "#bf5af2"],
+  ];
+
+  // Stable color per domain so tiles of one domain always look alike.
+  const applyAccent = (element, domain) => {
+    let hash = 0;
+    for (const char of String(domain || "other")) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    const [from, to] = accentPalette[hash % accentPalette.length];
+    element.style.setProperty("--accent-from", from);
+    element.style.setProperty("--accent-to", to);
+  };
+
   function makeProductCard(product) {
     const card = node("article", "product-card");
     card.dataset.productId = product.id;
+    applyAccent(card, product.domain);
 
     const top = node("div", "product-card-top");
     const category = node("span", "category-label");
@@ -111,8 +130,11 @@ import {
     const active = node("span", "active-label");
     active.append(node("span", "status-dot"));
     active.append(document.createTextNode(` ${String(product.status || "active").toUpperCase()}`));
-    top.append(category, active);
+    const glyph = icon("table");
+    glyph.classList.add("cover-glyph");
+    top.append(category, active, glyph);
 
+    const body = node("div", "product-card-body");
     const title = node("h3", "product-title", product.name);
     const tableLabel = node("div", "table-identifier");
     tableLabel.append(icon("table"), node("code", "", product.tableName));
@@ -144,7 +166,8 @@ import {
     openButton.addEventListener("click", () => openProduct(product));
     footer.append(owner, openButton);
 
-    card.append(top, title, tableLabel, summary, cardStats, divider, footer);
+    body.append(title, tableLabel, summary, cardStats, divider, footer);
+    card.append(top, body);
     card.addEventListener("click", (event) => {
       if (!event.target.closest("button")) openProduct(product);
     });
@@ -407,7 +430,9 @@ import {
   function openProduct(product) {
     activeProduct = product;
     activeTab = "overview";
-    document.getElementById("detail-icon").className = `detail-product-icon detail-icon-${product.category}`;
+    const detailIcon = document.getElementById("detail-icon");
+    detailIcon.className = "detail-product-icon";
+    applyAccent(detailIcon, product.domain);
     document.getElementById("detail-title").textContent = product.name;
     document.getElementById("detail-version").textContent =
       `ODCS v${product.odcsVersion} · Contract v${product.version}`;
