@@ -29,36 +29,23 @@
 #
 # | Step | Cell | What happens |
 # | --- | --- | --- |
-# | 1 | Install | Installs PyYAML, the only dependency |
-# | 2 | Configuration | Source repository, branch, folder and optional token – the only cell you edit |
-# | 3 | Core | Generated code: loads the YAML files, maps and validates the contracts |
-# | 4 | Run | Archives the raw files, writes the Delta tables and prints a report |
+# | 1 | Configuration | Source repository, branch, folder and optional token – the only cell you edit |
+# | 2 | Core | Generated code: loads the YAML files, maps and validates the contracts |
+# | 3 | Run | Archives the raw files, writes the Delta tables and prints a report |
 #
 # **Output**
 # - `catalog_products` – one row per usable data product (replaced on every run)
 # - `catalog_import_report` – one row per file with status `ok`, `warning`, `skipped` or `error`
 # - `Files/data_products/<date>/<commit>/` – archive of the raw YAML files of the run
 #
+# **Dependencies:** PyYAML is part of the Fabric runtime. There is no `%pip install` because inline
+# installation is disabled when the notebook runs from a pipeline.
+#
 # **Scheduling:** run through the pipeline `pl_explor_refresh`.
 
 # MARKDOWN ********************
 
-# ## 1. Install dependencies
-
-# CELL ********************
-
-%pip install pyyaml==6.0.2
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# MARKDOWN ********************
-
-# ## 2. Configuration
+# ## 1. Configuration
 #
 # The only cell you normally edit.
 #
@@ -108,7 +95,7 @@ STRICT = False
 
 # MARKDOWN ********************
 
-# ## 3. Core (generated)
+# ## 2. Core (generated)
 #
 # Loads the contracts from GitHub or Azure DevOps, maps them to catalog products and validates them.
 # **Do not edit here:** this block is generated from `src/explor_catalog/core.py` by
@@ -645,7 +632,7 @@ def azure_devops_contract_files(repository_url, branch, source_path, token=""):
 
 # MARKDOWN ********************
 
-# ## 4. Run the refresh
+# ## 3. Run the refresh
 #
 # 1. Read the token from Key Vault (only if `KEY_VAULT_URL` is set, otherwise anonymous access)
 # 2. Download the contracts of the configured branch and archive the raw files under `Files/data_products/`
