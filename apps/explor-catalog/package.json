@@ -4,14 +4,13 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "rayfin dev",
-    "functions:init": "rayfin functions init",
     "up": "rayfin up"
   },
   "devDependencies": {
     "@microsoft/rayfin-cli": "2.1.0"
   },
   "dependencies": {
-    "@microsoft/rayfin-connector-fabric-graphql": "^2.1.0",
-    "@microsoft/rayfin-connectors": "^2.1.0"
+    "@microsoft/rayfin-connector-fabric-graphql": "2.1.0",
+    "@microsoft/rayfin-connectors": "2.1.0"
   }
 }

@@ -4,12 +4,6 @@ frontend/node_modules/
 frontend/.env.local
 rayfin/.env
 rayfin/.deployments.json
-rayfin/functions/dist/
-rayfin/functions/.tsbuildinfo
-rayfin/functions/local.settings.json
 rayfin/.temp/
 dist/
 frontend/static-app.zip
-rayfin/functions/functions-app.zip
-rayfin/functions/deploymetadata.json
-rayfin/functions/runtimemetadata.json

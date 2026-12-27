@@ -10,5 +10,5 @@
     "moduleResolution": "nodenext"
   },
   "include": ["connectors/**/*"],
-  "exclude": [".temp/**/*", "functions/**/*"]
+  "exclude": [".temp/**/*"]
 }

@@ -51,7 +51,6 @@ SOURCE_PATH = "data_products"
 SOURCE_TOKEN_SECRET_NAME = "token"
 KEY_VAULT_URL = "https://kv-explor.vault.azure.net/"
 GITHUB_API_URL = "https://api.github.com"
-DESTINATION_PATH = "Files/explor/catalog.json"
 MAX_CONTRACTS = 500
 
 
