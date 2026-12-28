@@ -32,9 +32,25 @@ flowchart LR
 
 ## Quick start
 
-**Requirements:** a Fabric workspace with capacity in which Rayfin apps are available, and a
-repository with ODCS contracts (the examples in `data_products/` work out of the box). For the app
-deployment (step 2) you also need Git and Node.js 20, 22 or 24 (not 26) on your computer.
+**Requirements:**
+
+- A Fabric workspace on a Fabric capacity (a trial capacity works) and the workspace role
+  **Admin** or **Member** (Contributor is enough for the manual steps).
+- These **tenant settings** in the Fabric admin portal (*Admin portal → Tenant settings*), enabled
+  for you or a security group you belong to. If you are not a tenant admin, ask one:
+
+  | Tenant setting | Why |
+  | --- | --- |
+  | **Users can create Fabric items** | Creates the Lakehouse, notebook, pipeline and the GraphQL API of the app. Can also be controlled per capacity. |
+  | **Fabric Apps (preview)** | Lets `rayfin up` create the App item. Without it the app deployment fails. |
+
+  Not needed: service principal settings (everything runs as your user) and the Functions and
+  Storage services of Rayfin (switched off in this app).
+- A repository with ODCS contracts (the examples in `data_products/` work out of the box).
+- For a private contract repository: an Azure Key Vault with a read-only token (see below).
+- For the app deployment (step 2): Git and Node.js 20, 22 or 24 (not 26) on your computer.
+
+Tenant settings can take up to about 15 minutes to apply after a change.
 
 **Order matters:** first create the tables (step 1), then deploy the app (step 2). The app deploy
 reads the table definitions from the Lakehouse SQL analytics endpoint.
